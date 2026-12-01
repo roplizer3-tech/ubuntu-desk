@@ -43,6 +43,50 @@ persistctl apt-restore              # reinstall them after an image update
 `/etc/nginx/services` and user supervisord programs are already symlinked into
 `/home/headless/.persist` by the entrypoint, so links and services survive.
 
+## Live deployment
+
+```
+https://my-deskitop-8576fd78-pdxtjy.cranl.net
+```
+
+| What | Where |
+|---|---|
+| Desktop (noVNC) | `/` → `/vnc.html` — VNC password `headless` |
+| Service Manager | `/manager/` |
+| System dashboard | `/sysinfo/` |
+| SSH/terminal user | `headless` / `headless`, passwordless sudo |
+
+### Verified persistence
+
+- 1 full image redeploy (pull of a new image) + 3 container restarts.
+- Files in `/home`, `/var`, `/opt`, `/usr/local`, `/root`, `/srv` and
+  `/var/log` survived every time.
+- nginx service links (in `/etc/nginx/services` → volume) survived too.
+- Limits reported by `/sysinfo/api/stats`: **2 vCPU**, **2 GB RAM**,
+  **2 GB swap** (all read from cgroup v2).
+
+## Persistent background service
+
+Supervisord reads the image config plus everything in
+`/home/headless/.persist/supervisor/*.conf`:
+
+```bash
+cat > /home/headless/.persist/supervisor/myapp.conf <<'EOF'
+[program:myapp]
+command=/usr/bin/python3 -m http.server 9001 --directory /home/headless
+user=headless
+autostart=true
+autorestart=true
+stdout_logfile=/var/log/supervisor/myapp.log
+stderr_logfile=/var/log/supervisor/myapp.err.log
+EOF
+sudo supervisorctl reread && sudo supervisorctl update
+```
+
+Then, in `/manager/`, add `myapp` → port `9001`; the public link becomes
+`https://<app>/svc/myapp/`. Both the program config and the link survive
+image updates.
+
 ## Build
 
 GitHub Actions builds and pushes:
