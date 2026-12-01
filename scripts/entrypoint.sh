@@ -38,8 +38,8 @@ ln -sfn /usr/share/applications/service-manager.desktop "/home/headless/Desktop/
 ln -sfn /usr/share/applications/system-monitor.desktop "/home/headless/Desktop/System Monitor.desktop"
 chown -h 1001:1001 "/home/headless/Desktop/Service Manager.desktop" "/home/headless/Desktop/System Monitor.desktop"
 
-# nginx runtime dirs
-mkdir -p /var/log/nginx /run
+# nginx + supervisor runtime dirs (the /var volume may be fresh)
+mkdir -p /var/log/nginx /var/log/supervisor /run
 rm -f /run/nginx.pid /run/supervisor.sock
 
 # ---------- run ----------------------------------------------------------
