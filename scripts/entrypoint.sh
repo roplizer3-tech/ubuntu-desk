@@ -32,6 +32,12 @@ fi
 # re-create symlinks for directories the user asked to persist
 /usr/bin/persistctl boot || true
 
+# desktop shortcuts (the volume's Desktop directory shadows the image one)
+mkdir -p /home/headless/Desktop
+ln -sfn /usr/share/applications/service-manager.desktop "/home/headless/Desktop/Service Manager.desktop"
+ln -sfn /usr/share/applications/system-monitor.desktop "/home/headless/Desktop/System Monitor.desktop"
+chown -h 1001:1001 "/home/headless/Desktop/Service Manager.desktop" "/home/headless/Desktop/System Monitor.desktop"
+
 # nginx runtime dirs
 mkdir -p /var/log/nginx /run
 rm -f /run/nginx.pid /run/supervisor.sock
