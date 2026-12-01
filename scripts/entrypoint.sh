@@ -18,7 +18,7 @@ fi
 # VNC password + runtime dir
 mkdir -p /home/headless/.vnc /tmp/runtime-headless
 if [ ! -s /home/headless/.vnc/passwd ]; then
-    printf 'headless\n' | vncpasswd -f > /home/headless/.vnc/passwd
+    x11vnc -storepasswd headless /home/headless/.vnc/passwd
     chmod 600 /home/headless/.vnc/passwd
 fi
 chown -R headless:headless "$PERSIST" /home/headless/.vnc /tmp/runtime-headless

@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-flask \
     python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
     sudo curl wget git nano htop procps iproute2 net-tools lsof \
-    ca-certificates tzdata locales openssl \
+    ca-certificates tzdata locales openssl x11vnc \
     && rm -rf /var/lib/apt/lists/*
 
 # headless user: uid/gid 1001 matches the existing CranL volume ownership
@@ -22,7 +22,7 @@ RUN groupadd -g 1001 headless \
     && echo 'headless ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-headless \
     && chmod 440 /etc/sudoers.d/90-headless \
     && mkdir -p /home/headless/.vnc /home/headless/Desktop \
-    && printf 'headless\n' | vncpasswd -f > /home/headless/.vnc/passwd \
+    && x11vnc -storepasswd headless /home/headless/.vnc/passwd \
     && chmod 600 /home/headless/.vnc/passwd \
     && chown -R headless:headless /home/headless
 
