@@ -38,7 +38,7 @@ jobs:
           docker run -d --name desktop-smoke -p 6901:6901 "ghcr.io/${{ github.repository }}:latest"
           code=000
           for i in $(seq 1 45); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:6901/ || true)
+            code=$(curl -s -L -o /dev/null -w "%{http_code}" http://127.0.0.1:6901/ || true)
             echo "attempt $i: $code"
             [ "$code" = "200" ] && break
             sleep 2
