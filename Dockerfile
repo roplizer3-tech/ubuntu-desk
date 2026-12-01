@@ -45,6 +45,8 @@ COPY desktop/system-monitor.desktop /usr/share/applications/system-monitor.deskt
 RUN chmod +x /usr/bin/entrypoint.sh /usr/bin/persistctl \
     /usr/share/applications/service-manager.desktop /usr/share/applications/system-monitor.desktop \
     && mkdir -p /etc/nginx/services /var/log/supervisor /var/log/nginx /home/headless/Desktop \
+    && mkdir -p /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi \
+               /var/lib/nginx/uwsgi /var/lib/nginx/scgi \
     && ln -sfn /usr/share/applications/service-manager.desktop "/home/headless/Desktop/Service Manager.desktop" \
     && ln -sfn /usr/share/applications/system-monitor.desktop "/home/headless/Desktop/System Monitor.desktop" \
     && chown -h headless:headless "/home/headless/Desktop/Service Manager.desktop" "/home/headless/Desktop/System Monitor.desktop" \

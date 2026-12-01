@@ -39,7 +39,10 @@ ln -sfn /usr/share/applications/system-monitor.desktop "/home/headless/Desktop/S
 chown -h 1001:1001 "/home/headless/Desktop/Service Manager.desktop" "/home/headless/Desktop/System Monitor.desktop"
 
 # nginx + supervisor runtime dirs (the /var volume may be fresh)
-mkdir -p /var/log/nginx /var/log/supervisor /run
+mkdir -p /var/log/nginx /var/log/supervisor /run \
+         /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi \
+         /var/lib/nginx/uwsgi /var/lib/nginx/scgi
+chown -R www-data:www-data /var/lib/nginx 2>/dev/null || true
 rm -f /run/nginx.pid /run/supervisor.sock
 
 # ---------- run ----------------------------------------------------------
