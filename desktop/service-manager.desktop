@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Service Manager
+Comment=Expose local services as public links
+Exec=/usr/bin/python3 /usr/bin/manager_app.py http://127.0.0.1:6901/manager/ "Service Manager"
+Icon=applications-internet
+Terminal=false
+Categories=Network;System;

@@ -1,0 +1,106 @@
+#!/bin/bash
+# persistctl - keep any directory across image updates.
+# The store lives in /home/headless/.persist (a CranL volume).
+set -u
+PERSIST=/home/headless/.persist
+LIST="$PERSIST/paths.list"
+STORE="$PERSIST/paths"
+mkdir -p "$STORE"
+
+encode() { printf '%s' "$1" | sed 's#^/##; s#/#__#g'; }
+
+boot() {
+    [ -f "$LIST" ] || return 0
+    while IFS= read -r p; do
+        [ -n "$p" ] || continue
+        src="$STORE/$(encode "$p")"
+        [ -d "$src" ] || continue
+        if [ -e "$p" ] && [ ! -L "$p" ]; then
+            cp -a "$p/." "$src/" 2>/dev/null || true
+            rm -rf "$p"
+        fi
+        [ -L "$p" ] || ln -sfn "$src" "$p"
+    done < "$LIST"
+}
+
+add() {
+    p="${1:-}"
+    [ -n "$p" ] || { echo "usage: persistctl add /path"; exit 2; }
+    [ -d "$p" ] || { echo "not a directory: $p"; exit 1; }
+    src="$STORE/$(encode "$p")"
+    mkdir -p "$src"
+    cp -a "$p/." "$src/" 2>/dev/null || true
+    rm -rf "$p"
+    ln -sfn "$src" "$p"
+    grep -qxF "$p" "$LIST" 2>/dev/null || echo "$p" >> "$LIST"
+    echo "persisted $p -> $src"
+}
+
+remove() {
+    p="${1:-}"
+    [ -n "$p" ] || { echo "usage: persistctl remove /path"; exit 2; }
+    if [ -L "$p" ]; then
+        src=$(readlink -f "$p")
+        rm -f "$p"
+        mkdir -p "$p"
+        [ -d "$src" ] && cp -a "$src/." "$p/" 2>/dev/null || true
+        echo "restored $p from $src"
+    fi
+    grep -vxF "$p" "$LIST" > "$LIST.tmp" 2>/dev/null || true
+    mv "$LIST.tmp" "$LIST" 2>/dev/null || true
+}
+
+list() {
+    echo "Persisted directories:"
+    [ -f "$LIST" ] && cat "$LIST" || true
+}
+
+etc_save() {
+    f="$PERSIST/backups/etc-$(date +%Y%m%d-%H%M%S).tar.gz"
+    tar czf "$f" -C / etc \
+        --exclude=etc/hosts --exclude=etc/hostname --exclude=etc/resolv.conf \
+        --exclude=etc/mtab 2>/dev/null
+    echo "$f"
+}
+
+etc_restore() {
+    f="${1:-}"
+    [ -f "$f" ] || { echo "usage: persistctl etc-restore /path/to/etc-*.tar.gz"; exit 2; }
+    tar xzf "$f" -C /
+    echo "restored $f"
+}
+
+apt_save() {
+    dpkg --get-selections > "$PERSIST/apt/selections"
+    echo "$PERSIST/apt/selections"
+}
+
+apt_restore() {
+    [ -f "$PERSIST/apt/selections" ] || { echo "no saved selections"; exit 1; }
+    dpkg --set-selections < "$PERSIST/apt/selections"
+    apt-get -y dselect-upgrade
+}
+
+case "${1:-}" in
+    boot) boot ;;
+    add) add "$2" ;;
+    remove) remove "$2" ;;
+    list) list ;;
+    etc-save) etc_save ;;
+    etc-restore) etc_restore "$2" ;;
+    apt-save) apt_save ;;
+    apt-restore) apt_restore ;;
+    *)
+        cat <<EOF
+persistctl - persistent directories for this container
+
+  persistctl add /path        move a directory into the volume and symlink it
+  persistctl remove /path     undo it (data copied back)
+  persistctl list             list persisted directories
+  persistctl etc-save         tar /etc into the volume (backup)
+  persistctl etc-restore F    restore /etc from such a tar
+  persistctl apt-save         remember installed apt packages
+  persistctl apt-restore      reinstall them after an image update
+EOF
+        ;;
+esac

@@ -1,0 +1,55 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG=C.UTF-8
+ENV TZ=UTC
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    xfce4 xfce4-terminal dbus-x11 x11-xserver-utils \
+    tigervnc-standalone-server tigervnc-common \
+    novnc websockify \
+    nginx supervisor \
+    python3 python3-flask \
+    python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
+    sudo curl wget git nano htop procps iproute2 net-tools lsof \
+    ca-certificates tzdata locales openssl \
+    && rm -rf /var/lib/apt/lists/*
+
+# headless user: uid/gid 1001 matches the existing CranL volume ownership
+RUN groupadd -g 1001 headless \
+    && useradd -m -s /bin/bash -u 1001 -g 1001 headless \
+    && echo 'headless:headless' | chpasswd \
+    && echo 'headless ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-headless \
+    && chmod 440 /etc/sudoers.d/90-headless \
+    && mkdir -p /home/headless/.vnc /home/headless/Desktop \
+    && printf 'headless\n' | vncpasswd -f > /home/headless/.vnc/passwd \
+    && chmod 600 /home/headless/.vnc/passwd \
+    && chown -R headless:headless /home/headless
+
+# configs
+COPY nginx/nginx.conf /etc/nginx/nginx.conf
+COPY supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+COPY supervisor/conf.d/desktop.conf /etc/supervisor/conf.d/desktop.conf
+
+# apps live in /usr/bin (image layer, updated with the image)
+COPY scripts/entrypoint.sh /usr/bin/entrypoint.sh
+COPY scripts/persistctl /usr/bin/persistctl
+COPY app/manager.py /usr/bin/manager.py
+COPY app/sysinfo.py /usr/bin/sysinfo.py
+COPY app/manager_app.py /usr/bin/manager_app.py
+
+# desktop entries
+COPY desktop/service-manager.desktop /usr/share/applications/service-manager.desktop
+COPY desktop/system-monitor.desktop /usr/share/applications/system-monitor.desktop
+
+RUN chmod +x /usr/bin/entrypoint.sh /usr/bin/persistctl \
+    /usr/share/applications/service-manager.desktop /usr/share/applications/system-monitor.desktop \
+    && mkdir -p /etc/nginx/services /home/headless/Desktop \
+    && ln -sfn /usr/share/applications/service-manager.desktop "/home/headless/Desktop/Service Manager.desktop" \
+    && ln -sfn /usr/share/applications/system-monitor.desktop "/home/headless/Desktop/System Monitor.desktop" \
+    && chown -h headless:headless "/home/headless/Desktop/Service Manager.desktop" "/home/headless/Desktop/System Monitor.desktop" \
+    && chown -R headless:headless /home/headless/Desktop
+
+EXPOSE 6901
+
+CMD ["/usr/bin/entrypoint.sh"]

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Comment=Real cgroup CPU / RAM / swap limits and usage
+Exec=/usr/bin/python3 /usr/bin/manager_app.py http://127.0.0.1:6901/sysinfo/ "System Monitor"
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;
