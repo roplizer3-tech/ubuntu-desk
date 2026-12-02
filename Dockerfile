@@ -44,6 +44,8 @@ COPY desktop/system-monitor.desktop /usr/share/applications/system-monitor.deskt
 
 RUN chmod +x /usr/bin/entrypoint.sh /usr/bin/persistctl \
     /usr/share/applications/service-manager.desktop /usr/share/applications/system-monitor.desktop \
+    && printf 'admin:%s\n' "$(openssl passwd -apr1 'Desk-1928!')" > /etc/nginx/.htpasswd \
+    && chmod 640 /etc/nginx/.htpasswd && chown root:www-data /etc/nginx/.htpasswd \
     && mkdir -p /etc/nginx/services /var/log/supervisor /var/log/nginx /home/headless/Desktop \
     && mkdir -p /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi \
                /var/lib/nginx/uwsgi /var/lib/nginx/scgi \
