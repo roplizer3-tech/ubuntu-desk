@@ -18,12 +18,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Node 22 + MCP servers: full shell (DesktopCommander) and VNC desktop control (mcp-vnc)
 COPY scripts/patch-mcpvnc.py /tmp/patch-mcpvnc.py
 RUN curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz -o /tmp/node.tar.xz \
-    && mkdir -p /opt/node22 \
-    && tar -xJf /tmp/node.tar.xz -C /opt/node22 --strip-components=1 \
-    && ln -sf /opt/node22/bin/node /usr/local/bin/node \
-    && ln -sf /opt/node22/bin/npm /usr/local/bin/npm \
-    && ln -sf /opt/node22/bin/npx /usr/local/bin/npx \
-    && /opt/node22/bin/npm install -g --no-audit --no-fund \
+    && mkdir -p /usr/lib/node22 \
+    && tar -xJf /tmp/node.tar.xz -C /usr/lib/node22 --strip-components=1 \
+    && ln -sf /usr/lib/node22/bin/node /usr/bin/node \
+    && ln -sf /usr/lib/node22/bin/npm /usr/bin/npm \
+    && ln -sf /usr/lib/node22/bin/npx /usr/bin/npx \
+    && /usr/lib/node22/bin/npm install -g --no-audit --no-fund \
        @hrrrsn/mcp-vnc@1.0.2 @wonderwhy-er/desktop-commander@0.3.4 supergateway@4.4.0 \
     && python3 /tmp/patch-mcpvnc.py \
     && rm -rf /tmp/node.tar.xz /root/.npm

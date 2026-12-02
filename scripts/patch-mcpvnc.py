@@ -6,7 +6,7 @@ The first framebuffer of @computernewb/nodejs-rfb is emitted as
 times out. Wait for the first frame instead (screenshots still use
 `frameUpdated` for their incremental refresh).
 """
-PATH = "/opt/node22/lib/node_modules/@hrrrsn/mcp-vnc/dist/vnc/client.js"
+PATH = "/usr/lib/node22/lib/node_modules/@hrrrsn/mcp-vnc/dist/vnc/client.js"
 
 with open(PATH, "r", encoding="utf-8") as fh:
     src = fh.read()
