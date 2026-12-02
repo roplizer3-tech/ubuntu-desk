@@ -10,6 +10,7 @@ from flask import Flask, jsonify, redirect, request
 PERSIST = "/home/headless/.persist"
 REGISTRY = os.path.join(PERSIST, "services.json")
 CONF_DIR = "/etc/nginx/services"
+PUBLIC_BASE = os.environ.get("PUBLIC_URL", "").rstrip("/")
 
 app = Flask(__name__)
 
@@ -124,6 +125,8 @@ PAGE = """<!doctype html>
   </section>
 </main>
 <script>
+const PUBLIC_BASE = "__PUBLIC_BASE__";
+const base = PUBLIC_BASE || location.origin;
 async function refresh() {
   const r = await fetch('api/services');
   const data = await r.json();
@@ -133,7 +136,7 @@ async function refresh() {
     rows.innerHTML = '<tr><td colspan="4" class="muted">لا توجد خدمات بعد</td></tr>';
   } else {
     rows.innerHTML = names.map(n => {
-      const url = location.origin + '/svc/' + n + '/';
+      const url = base + '/svc/' + n + '/';
       return `<tr><td>${n}</td><td>${data[n].port}</td>
         <td><a href="${url}" target="_blank"><code>${url}</code></a></td>
         <td><button class="danger" onclick="del('${n}')">حذف</button></td></tr>`;
@@ -150,7 +153,7 @@ async function add() {
     body: JSON.stringify({name, port})
   });
   const j = await r.json();
-  document.getElementById('msg').textContent = r.ok ? ('تم: ' + location.origin + j.url) : ('خطأ: ' + (j.error || r.status));
+  document.getElementById('msg').textContent = r.ok ? ('تم: ' + base + j.url) : ('خطأ: ' + (j.error || r.status));
   if (r.ok) { document.getElementById('name').value=''; document.getElementById('port').value=''; refresh(); }
 }
 async function del(n) {
@@ -172,7 +175,7 @@ def index_redirect():
 
 @app.get("/manager/")
 def index():
-    return PAGE
+    return PAGE.replace("__PUBLIC_BASE__", PUBLIC_BASE)
 
 
 @app.get("/manager/api/services")

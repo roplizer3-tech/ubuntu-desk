@@ -38,6 +38,12 @@ ln -sfn /usr/share/applications/service-manager.desktop "/home/headless/Desktop/
 ln -sfn /usr/share/applications/system-monitor.desktop "/home/headless/Desktop/System Monitor.desktop"
 chown -h 1001:1001 "/home/headless/Desktop/Service Manager.desktop" "/home/headless/Desktop/System Monitor.desktop"
 
+# the app's public HTTPS address (set per app in CranL), used by the desktop apps
+if [ -n "${PUBLIC_URL:-}" ]; then
+    printf '%s\n' "${PUBLIC_URL%/}" > "$PERSIST/public_url"
+    chown 1001:1001 "$PERSIST/public_url"
+fi
+
 # nginx + supervisor runtime dirs (the /var volume may be fresh)
 mkdir -p /var/log/nginx /var/log/supervisor /run \
          /var/lib/nginx/body /var/lib/nginx/proxy /var/lib/nginx/fastcgi \
