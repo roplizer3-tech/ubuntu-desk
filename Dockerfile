@@ -15,6 +15,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates tzdata locales openssl x11vnc \
     && rm -rf /var/lib/apt/lists/*
 
+# Node 22 + MCP servers: full shell (DesktopCommander) and VNC desktop control (mcp-vnc)
+RUN curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz -o /tmp/node.tar.xz \
+    && mkdir -p /opt/node22 \
+    && tar -xJf /tmp/node.tar.xz -C /opt/node22 --strip-components=1 \
+    && ln -sf /opt/node22/bin/node /usr/local/bin/node \
+    && ln -sf /opt/node22/bin/npm /usr/local/bin/npm \
+    && ln -sf /opt/node22/bin/npx /usr/local/bin/npx \
+    && /opt/node22/bin/npm install -g --no-audit --no-fund \
+       @hrrrsn/mcp-vnc@1.0.2 @wonderwhy-er/desktop-commander@0.3.4 supergateway@4.4.0 \
+    && rm -rf /tmp/node.tar.xz /root/.npm
+
 # headless user: uid/gid 1001 matches the existing CranL volume ownership
 RUN groupadd -g 1001 headless \
     && useradd -m -s /bin/bash -u 1001 -g 1001 headless \
