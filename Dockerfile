@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-flask \
     python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
     sudo curl wget git nano htop procps iproute2 net-tools lsof \
-    ca-certificates tzdata locales openssl x11vnc xz-utils \
+    ca-certificates tzdata locales openssl x11vnc xz-utils proot \
     && rm -rf /var/lib/apt/lists/*
 
 # Node 22 + MCP servers: full shell (DesktopCommander) and VNC desktop control (mcp-vnc)
